@@ -2,8 +2,7 @@
 
 Un’app web per analizzare rapidamente la struttura metrica di un testo in italiano.
 
-👉 **Provalo qui:**  
-**[GitHub Pages – *link da inserire*]**
+👉 **Provalo [qui](https://haimirich99.github.io/MetricApp/)]**
 
 ---
 
