@@ -23,6 +23,14 @@ Un’app web per analizzare rapidamente la struttura metrica di un testo in ital
 
 ---
 
+## **🚀 Come usarlo**
+1. Apri il link GitHub Pages  
+2. Incolla o scrivi il testo poetico  
+3. Attiva/disattiva le opzioni (sinalefe, accenti, colori)  
+4. Guarda l’analisi generarsi automaticamente
+
+---
+
 ## Dettagli per sviluppatori
 
 ### **📂 Struttura**
@@ -33,18 +41,8 @@ script.js
 mydict.json   (opzionale)
 ```
 
----
-
-### **🚀 Come usarlo**
-1. Apri il link GitHub Pages  
-2. Incolla o scrivi il testo poetico  
-3. Attiva/disattiva le opzioni (sinalefe, accenti, colori)  
-4. Guarda l’analisi generarsi automaticamente
-
----
-
-## **📜 Licenza**
-MIT License
+### **📜 Licenza**
+Nessuna licenza
 
 ---
 
