@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MetricApp - Analisi Metrica</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>MetricApp</h1>
+            <p style="color: #155724">Analisi metrica del testo</p>
+            <div id="dictStatus" class="status-badge">Caricamento...</div>
+        </header>
+
+        <section class="input-card">
+            <textarea id="poemInput" placeholder="Scrivi qui i tuoi versi..."></textarea>
+        </section>
+
+        <section class="controls-area">
+            <button class="analyze-btn" id="analyzeBtn">Analizza Testo</button>
+
+            <div class="toggles-wrapper">
+                <label class="toggle-pill">
+                    <input type="checkbox" id="sinalefeCheck" checked>
+                    <span class="pill-content"><span class="pill-icon"></span>Sinalefe</span>
+                </label>
+                <label class="toggle-pill">
+                    <input type="checkbox" id="boldCheck" checked>
+                    <span class="pill-content"><span class="pill-icon"></span>Accenti</span>
+                </label>
+                <label class="toggle-pill">
+                    <input type="checkbox" id="colorCheck" checked>
+                    <span class="pill-content"><span class="pill-icon"></span>Rime</span>
+                </label>
+            </div>
+        </section>
+
+        <section id="stats-area" class="stats-bar">
+            <div class="stat-item"><h3 id="stanzaCount">0</h3><p>Strofe</p></div>
+            <div class="stat-item"><h3 id="lineCount">0</h3><p>Versi</p></div>
+            <div class="stat-item"><h3 id="domSyllable">-</h3><p>Metro</p></div>
+        </section>
+
+        <section id="results-area" class="analysis-card">
+            <table>
+                <thead>
+                    <tr>
+                        <th class="col-num">#</th>
+                        <th>Verso</th>
+                        <th style="text-align: center;">Sill.</th>
+                        <th style="text-align: center;">Schema</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </section>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

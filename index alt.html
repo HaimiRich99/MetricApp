@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metrica - Analisi con Debug</title>
+    <style>
+        :root {
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-primary: #222;
+            --accent: #2c3e50;
+            --border-light: #eee;
+            --font-main: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --font-serif: 'Georgia', 'Times New Roman', serif;
+            
+            /* Colori Debug */
+            --debug-dict-color: #2ecc71; /* Verde */
+            --debug-algo-color: #e67e22; /* Arancione */
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            padding: 2rem 1rem;
+            font-size: 15px;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; }
+
+        header { margin-bottom: 1.5rem; text-align: center; }
+        
+        h1 { font-family: var(--font-serif); font-size: 1.8rem; color: var(--accent); letter-spacing: -0.5px; }
+        .status-badge { font-size: 0.75rem; background: #e0e0e0; padding: 2px 8px; border-radius: 4px; color: #555; vertical-align: middle; margin-top: 5px; display: inline-block;}
+        .status-ok { background: #d4edda; color: #155724; }
+
+        .input-section {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            margin-bottom: 2rem;
+            border: 1px solid var(--border-light);
+        }
+
+        textarea {
+            width: 100%;
+            height: 150px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 1rem;
+            font-family: var(--font-serif);
+            font-size: 1rem;
+            resize: vertical;
+            margin-bottom: 1rem;
+            transition: border 0.2s;
+        }
+        textarea:focus { outline: none; border-color: var(--accent); }
+
+        .controls { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center; }
+        .options-group { display: flex; gap: 1.5rem; align-items: center; }
+
+        button {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.5rem;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+        button:active { transform: scale(0.98); }
+
+        /* Stats */
+        .stats-bar { display: flex; gap: 2rem; margin-bottom: 1.5rem; justify-content: center; display: none; }
+        .stat-item { text-align: center; }
+        .stat-item h3 { font-size: 1.4rem; color: var(--accent); margin: 0; }
+        .stat-item p { font-size: 0.75rem; text-transform: uppercase; color: #888; margin: 0; }
+
+        /* Legend for Debug */
+        .debug-legend {
+            font-size: 0.8rem; color: #666; margin-top: 10px; display: none;
+            background: #fff; padding: 10px; border-radius: 4px; border: 1px solid #eee;
+        }
+        .legend-item { margin-right: 15px; display: inline-flex; align-items: center; gap: 5px; }
+        .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+        .dot-green { background-color: var(--debug-dict-color); }
+        .dot-orange { background-color: var(--debug-algo-color); }
+
+        /* Table */
+        .analysis-card {
+            background: var(--card-bg);
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            overflow: hidden;
+            border: 1px solid var(--border-light);
+            display: none;
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+        th {
+            text-align: left; color: #999; font-size: 0.7rem; text-transform: uppercase;
+            padding: 1rem; border-bottom: 1px solid var(--border-light); background: #fafafa;
+        }
+        td { padding: 0.5rem 1rem; vertical-align: middle; border-bottom: 1px solid #f5f5f5; }
+
+        .col-num { width: 40px; color: #bbb; font-size: 0.8rem; text-align: right; padding-right: 1.5rem;}
+        .col-text { font-family: var(--font-serif); font-size: 1.1rem; color: #333; line-height: 2.2; /* Aumentato per debug underline */ }
+        
+        /* Stili Sillabe Base */
+        .syll { 
+            display: inline-block; 
+            padding: 2px 1px; 
+            margin: 0;
+            border-radius: 3px;
+            position: relative; /* Per tooltip */
+            cursor: default;
+        }
+        
+        /* STILE ACCENTO (Rosso + Bold) */
+        .syll-stressed {
+            color: #333 !important;
+            font-weight: 700 !important;
+        }
+
+        /* --- DEBUG MODES --- */
+        /* Parola trovata nel dizionario */
+        .debug-source-dict {
+            border-bottom: 2px dashed var(--debug-dict-color);
+        }
+        /* Parola non trovata (Algoritmo) */
+        .debug-source-algo {
+            border-bottom: 2px dashed var(--debug-algo-color);
+        }
+
+        .col-metric { width: 60px; text-align: center; font-weight: bold; color: var(--accent); font-size: 0.9rem; }
+        .col-rhyme { width: 60px; text-align: center; font-style: italic; color: #888; }
+        
+        .syllable-break { color: #ddd; margin: 0 1px; font-weight: 300; font-size: 0.8em;}
+
+        .stanza-spacer td { height: 30px; background: transparent; border: none; position: relative; }
+        .stanza-spacer td::after {
+            content: ''; position: absolute; left: 10%; right: 10%; top: 50%;
+            height: 1px; background: #f0f0f0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Analisi Metrica</h1>
+            <div id="dictStatus" class="status-badge">Caricamento dizionario...</div>
+        </header>
+
+        <section class="input-section">
+            <textarea id="poemInput" placeholder="Inserisci il testo qui..."></textarea>
+            
+            <div class="controls">
+                <div class="options-group">
+                    <label style="font-size: 0.9rem; cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                        <input type="checkbox" id="sinalefeCheck" checked> 
+                        Sinalefe
+                    </label>
+                    <label style="font-size: 0.9rem; cursor: pointer; display: flex; align-items: center; gap: 8px; color: #555;">
+                        <input type="checkbox" id="debugCheck" onchange="toggleLegend()"> 
+                        🔍 Modalità Debug
+                    </label>
+                </div>
+                <button onclick="analyzePoem()">Analizza Testo</button>
+            </div>
+
+            <div id="debugLegend" class="debug-legend">
+                <strong>Legenda Debug:</strong>
+                <span class="legend-item"><span class="dot dot-green"></span> Trovata nel Dizionario</span>
+                <span class="legend-item"><span class="dot dot-orange"></span> Algoritmo (Fallback)</span>
+                <span style="font-size: 0.75rem; color: #888; margin-left: 10px;">(Passa il mouse sulle parole per dettagli)</span>
+            </div>
+        </section>
+
+        <section id="stats-area" class="stats-bar">
+            <div class="stat-item"><h3 id="stanzaCount">0</h3><p>Strofe</p></div>
+            <div class="stat-item"><h3 id="lineCount">0</h3><p>Versi</p></div>
+            <div class="stat-item"><h3 id="domSyllable">-</h3><p>Metro</p></div>
+        </section>
+
+        <section id="results-area" class="analysis-card">
+            <table>
+                <thead>
+                    <tr>
+                        <th class="col-num">#</th>
+                        <th>Verso</th>
+                        <th style="text-align: center;">Sill.</th>
+                        <th style="text-align: center;">Schema</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </section>
+    </div>
+
+    <script>
+        // --- GLOBAL: Dizionario ---
+        let dictionary = {};
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const statusEl = document.getElementById('dictStatus');
+            try {
+                const response = await fetch('mydict.json');
+                if (!response.ok) throw new Error("File non trovato");
+                dictionary = await response.json();
+                statusEl.textContent = "Dizionario Attivo";
+                statusEl.classList.add('status-ok');
+            } catch (error) {
+                console.warn("Dizionario non caricato:", error);
+                statusEl.textContent = "Modalità Algoritmica (No Dizionario)";
+            }
+        });
+
+        function toggleLegend() {
+            const isDebug = document.getElementById('debugCheck').checked;
+            document.getElementById('debugLegend').style.display = isDebug ? 'block' : 'none';
+        }
+
+        // --- UTILS ---
+        function getRhymeColor(char) {
+            if (!char) return 'transparent';
+            const palette = [
+                '#FFB7B2', '#B5EAD7', '#C7CEEA', '#FFDAC1', '#E2F0CB', '#FF9AA2', 
+                '#97C1A9', '#8FCACA', '#FFFFD1', '#D6EAF8', '#E6B0AA', '#D7BDE2'
+            ];
+            return palette[char.charCodeAt(0) % palette.length];
+        }
+
+        function isVowel(c) { return /[aàeèéèiìoòóuùy]/i.test(c); }
+
+        // --- FALLBACK ALGORITMICO AGGIORNATO ---
+        function divideWordFallback(word) {
+            word = word.toLowerCase();
+            let syll = [], cur = "";
+            // Regex per i gruppi consonantici che NON si dividono:
+            // 1. s + consonante (s impura)
+            // 2. digrammi (gn, gl, sc, ch, gh)
+            // 3. muta cum liquida (b,c,d,f,g,p,t,v + l,r)
+            const indivisible = /^(s[bcdfglmnpqrstvz]|gn|gl|sc|ch|gh|[bcdfgptv][lr])/;
+            
+            for (let i = 0; i < word.length; i++) {
+                cur += word[i];
+                let n = word[i+1], n2 = word[i+2];
+                
+                // Fine parola
+                if (!n) { syll.push(cur); cur=""; continue; }
+
+                let isV = isVowel(word[i]);
+                let nIsV = isVowel(n);
+                let n2IsV = n2 ? isVowel(n2) : false;
+                
+                // Controllo se le prossime due lettere formano un gruppo indivisibile (es: 'pr' in 'aprono')
+                let isNextCluster = n && n2 && indivisible.test(n + n2);
+
+                // --- REGOLE DI DIVISIONE ---
+
+                // 1. Vocale seguita da gruppo indivisibile -> Taglio PRIMA del gruppo (es: a-pro-no, ma-e-stra)
+                if (isV && isNextCluster) {
+                    syll.push(cur); cur = "";
+                }
+                
+                // 2. Vocale seguita da Consonante + Vocale (V-CV) -> Taglio dopo la prima vocale (es: ca-sa)
+                else if (isV && !nIsV && n2IsV) { 
+                    syll.push(cur); cur = ""; 
+                }
+                
+                // 3. Doppie (es: tet-to) -> Taglio in mezzo
+                else if (!isV && n === word[i]) { 
+                    syll.push(cur); cur = ""; 
+                }
+                
+                // 4. Gruppo CQ (es: ac-qua) -> Taglio in mezzo
+                else if (word[i] === 'c' && n === 'q') { 
+                    syll.push(cur); cur = ""; 
+                }
+                
+                // 5. Due consonanti generiche non indivisibili (es: cal-do) -> Taglio in mezzo
+                else if (!isV && !nIsV) { 
+                    // Se non è un gruppo indivisibile, dividiamo
+                    if (!indivisible.test(word[i]+n)) { 
+                        syll.push(cur); cur = ""; 
+                    } 
+                }
+                
+                // 6. Iato forte (es: be-a-to, ma-e-stra) -> Due vocali forti vicine si separano
+                // Semplificazione: separiamo se sono a,e,o
+                else if (isV && nIsV) { 
+                    if (/[aeoàèéòó]/.test(word[i]) && /[aeoàèéòó]/.test(n)) { 
+                        syll.push(cur); cur = ""; 
+                    } 
+                }
+            }
+            return syll.filter(s => s.length > 0);
+        }
+
+        // --- LOGICA DIZIONARIO INTELLIGENTE ---
+        function getSyllablesSmart(word) {
+            // Pulizia standard per chiave di ricerca
+            const cleanWord = word.toLowerCase().trim().normalize('NFC').replace(/[^a-zàèéìòóù]/g, '');
+            if (!cleanWord) return [];
+
+            // 1. Cerca nel Dizionario
+            if (dictionary[cleanWord] && dictionary[cleanWord].hyphenation) {
+                const separator = '\u2027'; 
+                // Stringa dal dizionario (es. "mèz‧zo")
+                const rawString = dictionary[cleanWord].hyphenation.normalize('NFC');
+                // Split flessibile per gestire vari separatori
+                const rawSyllables = rawString.split(/[\u2027\u00B7.-]/).filter(s => s.trim().length > 0);
+                
+                // Determiniamo se il dizionario ha accenti espliciti
+                const explicitAccentFound = rawSyllables.some(s => /[àèéìòóù]/.test(s));
+
+                let charIndex = 0; // Cursore per estrarre testo originale
+
+                return rawSyllables.map((s, index) => {
+                    let hasAccent = false;
+                    let accentReason = "";
+
+                    // LOGICA ACCENTO (Basata su Dizionario)
+                    if (explicitAccentFound) {
+                        hasAccent = /[àèéìòóù]/.test(s);
+                        accentReason = "Dizionario (Esplicito)";
+                    } else {
+                        // Regola Piana solo se nel dizionario
+                        const totalSyllables = rawSyllables.length;
+                        if (totalSyllables === 1) {
+                            hasAccent = true; 
+                            accentReason = "Dizionario (Monosillabo)";
+                        } else if (index === totalSyllables - 2) {
+                            hasAccent = true; 
+                            accentReason = "Dizionario (Implicito Piana)";
+                        } else {
+                            accentReason = "Dizionario (Atone)";
+                        }
+                    }
+
+                    // LOGICA TESTO (Basata su Input Utente)
+                    // 1. Calcoliamo la lunghezza "pura" della sillaba del dizionario (es: "mèz" -> 3 caratteri)
+                    // Rimuoviamo eventuali accenti grafici solo per contare la lunghezza
+                    const cleanDictSyll = s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z]/gi, "");
+                    const syllLength = cleanDictSyll.length;
+                    
+                    // 2. Estraiamo la sottostringa corrispondente dalla parola pulita di input
+                    // (Nota: usiamo cleanWord che è la versione lowercase dell'input utente. 
+                    // Se volessimo preservare le maiuscole dell'input originale dovremmo passare 'word' grezza e pulirla qui)
+                    // Per ora usiamo cleanWord che preserva ciò che l'utente ha scritto (salvo maiuscole convertite in getSyllablesSmart inizio)
+                    
+                    // Per mantenere fedeltà assoluta agli accenti dell'utente, usiamo la substring di cleanWord
+                    const displayText = cleanWord.substr(charIndex, syllLength);
+                    charIndex += syllLength;
+
+                    return { 
+                        text: displayText, // Testo originale dell'utente
+                        isStressed: hasAccent, // Grassetto deciso dal dizionario
+                        debugSource: 'dict',
+                        debugInfo: `Fonte: Dizionario\nSillaba Dict: ${s}\nAccento: ${accentReason}`
+                    };
+                });
+            }
+
+            // 2. Fallback Algoritmo
+            const rawSylls = divideWordFallback(cleanWord);
+            
+            return rawSylls.map((s, idx) => {
+                // MODIFICA: Nessun accento presunto per le parole fuori dizionario
+                let hasAccent = false; 
+                let accentReason = "Algoritmo (No Accento)";
+                
+                return { 
+                    text: s, 
+                    isStressed: hasAccent, // Sempre false come richiesto
+                    debugSource: 'algo',
+                    debugInfo: `Fonte: Algoritmo\nAccento: ${accentReason}`
+                }
+            });
+        }
+
+        // --- SCAN LINE ---
+        function scanLine(line, applySinalefe) {
+            const rawWords = line.trim().split(/\s+/);
+            let structuredSyllables = [];
+            
+            rawWords.forEach(wordStr => {
+                if(!wordStr) return;
+                const sylls = getSyllablesSmart(wordStr);
+                sylls.forEach((sObj, idx) => {
+                    structuredSyllables.push({
+                        t: sObj.text,
+                        isStressed: sObj.isStressed, 
+                        debugSource: sObj.debugSource,
+                        debugInfo: sObj.debugInfo,
+                        isEnd: idx === sylls.length - 1,
+                        isStart: idx === 0
+                    });
+                });
+            });
+
+            if (!applySinalefe) return structuredSyllables;
+
+            let merged = [];
+            for (let i=0; i<structuredSyllables.length; i++) {
+                let c = structuredSyllables[i];
+                let n = structuredSyllables[i+1];
+                if (n && c.isEnd && n.isStart && isVowel(c.t.slice(-1)) && isVowel(n.t[0])) {
+                    merged.push({
+                        t: c.t + "‿" + n.t,
+                        isStressed: c.isStressed || n.isStressed,
+                        debugSource: c.debugSource === n.debugSource ? c.debugSource : 'mixed',
+                        debugInfo: `Sinalefe\n1: ${c.debugInfo}\n2: ${n.debugInfo}`
+                    });
+                    i++;
+                } else {
+                    merged.push(c);
+                }
+            }
+            return merged;
+        }
+
+        // --- RIME ---
+        function getEnding(line) {
+            const words = line.trim().split(/\s+/);
+            const last = words[words.length-1]?.toLowerCase().normalize('NFC').replace(/[^a-zàèéìòóù]/g, '');
+            if (!last || last.length < 2) return null;
+            for(let i=0; i<last.length; i++) if("àèéìòóù".includes(last[i])) return last.substring(i);
+            return last.slice(-Math.min(last.length, 3));
+        }
+
+        function calculateScheme(endings) {
+            let scheme = [], pool = "ABCDEFGHIJKLMNOPQRSTUVWXYZ", map = {}, c = 0;
+            endings.forEach(end => {
+                if (!end) { scheme.push(null); return; }
+                if (map[end]) { scheme.push(map[end]); }
+                else {
+                    let sym = pool[c % pool.length];
+                    if (c >= pool.length) sym += Math.floor(c/pool.length);
+                    map[end] = sym;
+                    scheme.push(sym);
+                    c++;
+                }
+            });
+            return scheme;
+        }
+
+        // --- MAIN ---
+        async function analyzePoem() {
+            const rawText = document.getElementById('poemInput').value;
+            const useSin = document.getElementById('sinalefeCheck').checked;
+            const debugMode = document.getElementById('debugCheck').checked;
+            
+            const stanzas = rawText.trim().split(/\n\s*\n/);
+            const stanzaCount = rawText.trim() ? stanzas.length : 0;
+            const lines = rawText.split('\n');
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+
+            let validLines = 0, endings = [], rowsData = [], counts = {};
+
+            lines.forEach((line, i) => {
+                if (!line.trim()) {
+                    rowsData.push({ empty: true });
+                    endings.push(null);
+                    return;
+                }
+                
+                let syllObjs = scanLine(line, useSin);
+                let count = syllObjs.length;
+                let end = getEnding(line);
+
+                counts[count] = (counts[count]||0)+1;
+                validLines++;
+                endings.push(end);
+                
+                rowsData.push({ id: i+1, sylls: syllObjs, count: count, empty: false, endingRaw: end });
+            });
+
+            const rhymeSyms = calculateScheme(endings);
+            let visualIndex = 1;
+            
+            rowsData.forEach((row, i) => {
+                if (row.empty) {
+                    const trSpacer = document.createElement('tr');
+                    trSpacer.className = 'stanza-spacer';
+                    trSpacer.innerHTML = '<td colspan="4"></td>';
+                    tbody.appendChild(trSpacer);
+                    return;
+                }
+
+                const tr = document.createElement('tr');
+                const rhymeChar = rhymeSyms[i];
+                const color = getRhymeColor(rhymeChar);
+                
+                const syllables = row.sylls;
+                const endingLen = row.endingRaw ? row.endingRaw.length : 0;
+                let currentLen = 0;
+                let htmlSyllables = [];
+                
+                for (let k = syllables.length - 1; k >= 0; k--) {
+                    let sObj = syllables[k];
+                    let cleanText = sObj.t.replace(/[^a-zA-Zàèéìòóù]/g, '');
+                    let isRhymePart = (k === syllables.length - 1) || (currentLen < endingLen);
+                    
+                    // Classi CSS
+                    let classes = ['syll'];
+                    if (sObj.isStressed) classes.push('syll-stressed');
+                    
+                    // Gestione Debug
+                    let debugAttr = "";
+                    if (debugMode) {
+                        if (sObj.debugSource === 'dict') classes.push('debug-source-dict');
+                        if (sObj.debugSource === 'algo') classes.push('debug-source-algo');
+                        // Tooltip nativo
+                        debugAttr = `title="${sObj.debugInfo}"`;
+                    }
+                    
+                    // Stile Rima (Background)
+                    let style = "";
+                    if (isRhymePart && rhymeChar) {
+                         style = `background-color: ${color};`;
+                         currentLen += cleanText.length;
+                    }
+
+                    htmlSyllables.unshift(
+                        `<span class="${classes.join(' ')}" style="${style}" ${debugAttr}>${sObj.t}</span>`
+                    );
+                }
+
+                const displayLine = htmlSyllables.join('<span class="syllable-break">·</span>');
+
+                tr.innerHTML = `
+                    <td class="col-num">${visualIndex++}</td>
+                    <td class="col-text">${displayLine}</td>
+                    <td class="col-metric">${row.count}</td>
+                    <td class="col-rhyme">${rhymeChar || ''}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('stanzaCount').innerText = stanzaCount;
+            document.getElementById('lineCount').innerText = validLines;
+            
+            let max=0, dom="-";
+            for(let [k,v] of Object.entries(counts)) if(v>max){ max=v; dom=k; }
+            document.getElementById('domSyllable').innerText = dom;
+
+            document.getElementById('stats-area').style.display = 'flex';
+            document.getElementById('results-area').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
