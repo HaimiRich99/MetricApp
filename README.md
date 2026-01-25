@@ -1,5 +1,3 @@
----
-
 # **MetricApp**
 
 Un’app web per analizzare rapidamente la struttura metrica di un testo in italiano.
