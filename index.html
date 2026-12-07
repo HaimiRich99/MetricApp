@@ -3,14 +3,45 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MetricApp - Analisi Metrica</title>
+    <title>Analisi metrica online: sillabe, sinalefe, accenti e rime | MetricApp</title>
+    <meta name="description" content="Incolla una poesia e ottieni subito la scansione metrica: divisione in sillabe, sinalefe, accenti tonici, schema delle rime e metro di ogni verso. Gratis, nel browser.">
+    <link rel="canonical" href="https://haimirich99.github.io/MetricApp/">
+    <meta name="author" content="Enrico Santoro">
+
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="it_IT">
+    <meta property="og:site_name" content="MetricApp">
+    <meta property="og:title" content="MetricApp: analisi metrica online della poesia italiana">
+    <meta property="og:description" content="Sillabe, sinalefe, accenti, rime e metro di ogni verso, in un clic.">
+    <meta property="og:url" content="https://haimirich99.github.io/MetricApp/">
+    <meta property="og:image" content="https://haimirich99.github.io/MetricApp/docs/og.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Un sonetto di Dante analizzato da MetricApp: sillabe, accenti e rime evidenziati">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "MetricApp",
+      "url": "https://haimirich99.github.io/MetricApp/",
+      "description": "Analisi metrica online della poesia italiana: divisione in sillabe, sinalefe, accenti tonici, schema delle rime e metro.",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "it",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+      "author": { "@type": "Person", "name": "Enrico Santoro", "url": "https://haimirich99.github.io/" }
+    }
+    </script>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div class="container">
         <header>
             <h1>MetricApp</h1>
-            <p style="color: #155724">Analisi metrica del testo</p>
+            <p style="color: #155724">Analisi metrica online della poesia italiana</p>
             <div id="dictStatus" class="status-badge">Caricamento...</div>
         </header>
 
@@ -56,6 +87,34 @@
                 <tbody id="tableBody"></tbody>
             </table>
         </section>
+
+        <section class="about" aria-labelledby="about-title">
+            <h2 id="about-title">Come funziona</h2>
+            <p>Incolla una poesia (separa le strofe con una riga vuota) e premi <strong>Analizza testo</strong>. Per ogni verso MetricApp mostra la divisione in sillabe, le sinalefe, la sillaba accentata e la rima; in alto trovi il numero di strofe e di versi e il metro prevalente. Puoi attivare o disattivare sinalefe, accenti e rime con i pulsanti.</p>
+            <p>Le sillabe vengono da un dizionario di circa 79.000 parole italiane; le parole che non conosce sono divise con le regole della sillabazione italiana. Tutto avviene nel tuo browser: il testo non viene inviato a nessun server.</p>
+
+            <h2>Domande frequenti</h2>
+            <details>
+                <summary>Come si contano le sillabe di un verso?</summary>
+                <p>Si dividono le parole in sillabe e poi si uniscono le vocali che si incontrano tra una parola e l’altra (sinalefe). Il numero che ottieni è quello delle sillabe metriche: un endecasillabo piano, come «Tanto gentile e tanto onesta pare», ne ha 11.</p>
+            </details>
+            <details>
+                <summary>Che cos’è la sinalefe?</summary>
+                <p>È la fusione in un’unica sillaba metrica della vocale finale di una parola con la vocale iniziale della parola successiva, come in «gentile‿e». MetricApp la segna con il simbolo ‿ e la puoi disattivare per vedere il conteggio grammaticale.</p>
+            </details>
+            <details>
+                <summary>Come trovo lo schema delle rime?</summary>
+                <p>MetricApp confronta la terminazione dell’ultima parola di ogni verso e assegna la stessa lettera (A, B, C…) ai versi che rimano. La parte in rima è evidenziata con lo stesso colore.</p>
+            </details>
+            <details>
+                <summary>E i versi tronchi e sdruccioli?</summary>
+                <p>Il metro mostrato è il conteggio delle sillabe dopo la sinalefe. Se un verso finisce con una parola tronca (accento sull’ultima sillaba) si aggiunge una sillaba; se finisce con una sdrucciola (accento sulla terzultima) se ne toglie una.</p>
+            </details>
+        </section>
+
+        <footer class="site-footer">
+            <p>Creata da <a href="https://haimirich99.github.io/">Enrico Santoro</a> · <a href="https://github.com/HaimiRich99/MetricApp">codice su GitHub</a></p>
+        </footer>
     </div>
     <script src="script.js"></script>
 </body>

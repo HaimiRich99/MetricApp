@@ -184,4 +184,15 @@ td { padding: 0.8rem 1rem; vertical-align: middle; border-bottom: 1px solid #f5f
 
 .syllable-break { color: #ddd; margin: 0 2px; font-weight: 300; font-size: 0.8em;}
 .stanza-spacer td { height: 30px; background: transparent; border: none; position: relative; }
+/* --- ABOUT / FAQ --- */
+.about { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--border-light); color: var(--text-muted); line-height: 1.65; }
+.about h2 { font-family: var(--font-serif); font-size: 1.3rem; color: var(--accent); margin: 1.5rem 0 0.75rem; }
+.about h2:first-child { margin-top: 0; }
+.about p { margin-bottom: 0.75rem; }
+.about details { background: var(--card-bg); border: 1px solid var(--border-light); border-radius: 10px; padding: 0.75rem 1rem; margin-bottom: 0.5rem; }
+.about summary { cursor: pointer; font-weight: 600; color: var(--text-primary); }
+.about details p { margin: 0.6rem 0 0; }
+.site-footer { margin-top: 2.5rem; text-align: center; font-size: 0.8rem; color: #999; }
+.site-footer a { color: var(--accent); }
+
 .stanza-spacer td::after { content: ''; position: absolute; left: 10%; right: 10%; top: 50%; height: 1px; background: #f0f0f0; }
